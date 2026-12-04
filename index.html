@@ -129,42 +129,55 @@
 
     <!-- Dashboard Statistik -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Overall Progress Card -->
+      <!-- Rekap Proker & Riwayat Aktivitas Terbaru (Opsi 3 + 4) -->
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft dark:shadow-soft-dark flex flex-col justify-between gap-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
+        <!-- Rekap Proker & Arsip (Tanpa Persentase) -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Progres Keseluruhan
+              Rekap Proker &amp; Arsip
             </p>
-            <div class="mt-1.5 flex items-baseline gap-2">
-              <span id="overallPercent" class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">0%</span>
-              <span class="text-sm font-medium text-slate-500 dark:text-slate-400">selesai</span>
-            </div>
+            <span id="statPendingBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+              0 belum selesai
+            </span>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center min-w-[58px]">
-              <div id="statTotal" class="text-sm font-bold text-slate-800 dark:text-slate-100">0</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">Total</div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50">
+              <div id="statTotalProkers" class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">0</div>
+              <div class="text-[11px] font-medium text-indigo-600/90 dark:text-indigo-400 mt-0.5">Total Proker</div>
             </div>
-            <div class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/50 text-center min-w-[58px]">
-              <div id="statDone" class="text-sm font-bold text-emerald-700 dark:text-emerald-300">0</div>
-              <div class="text-[11px] text-emerald-600 dark:text-emerald-400">Selesai</div>
+
+            <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60">
+              <div id="statTotal" class="text-xl font-extrabold text-slate-800 dark:text-slate-100">0</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Total Desain</div>
             </div>
-            <div class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/50 text-center min-w-[58px]">
-              <div id="statPending" class="text-sm font-bold text-amber-700 dark:text-amber-300">0</div>
-              <div class="text-[11px] text-amber-600 dark:text-amber-400">Belum</div>
+
+            <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div id="statDone" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">0</div>
+              <div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">Sudah Arsip</div>
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div id="overallBar" class="h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+        <!-- Riwayat Aktivitas Terbaru (Live Log) -->
+        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Aktivitas Terbaru
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live
+            </span>
           </div>
-          <p id="overallSubtext" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            0 dari 0 item desain & publikasi telah diselesaikan.
-          </p>
+
+          <div id="activityLogList" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
         </div>
       </div>
 
@@ -172,11 +185,11 @@
       <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft dark:shadow-soft-dark">
         <div class="flex items-center justify-between mb-3.5">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            Progres Per Departemen
+            Progres Per Kementrian
           </p>
           <span class="text-xs text-slate-400 dark:text-slate-500">Klik kartu untuk memfilter</span>
         </div>
-        <div id="deptProgressGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div id="deptProgressGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -229,7 +242,7 @@
             type="text"
             id="searchInput"
             oninput="handleSearch(this.value)"
-            placeholder="Cari item, proker, atau departemen (misal: Bukos, NHSC, Arture, Flayer)..."
+            placeholder="Cari item, proker, atau kementrian (misal: DPP, Redocs, Flayer, MMT)..."
             class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition placeholder:text-slate-400"
           />
           <button
@@ -285,7 +298,7 @@
       </div>
       <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">Tidak ada item yang cocok</h3>
       <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-        Coba ubah kata kunci pencarian atau filter departemen/status yang sedang aktif.
+        Coba ubah kata kunci pencarian atau filter kementrian/status yang sedang aktif.
       </p>
       <button onclick="resetAllFilters()"
         class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
@@ -316,7 +329,7 @@
       <form onsubmit="saveItemForm(event)" class="p-5 space-y-4">
         <input type="hidden" id="editItemId" />
         <div>
-          <label for="itemDeptInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Departemen</label>
+          <label for="itemDeptInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kementrian</label>
           <select id="itemDeptInput" onchange="updateProkerDatalist()" required
             class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
           </select>
@@ -406,9 +419,9 @@
 
         <button onclick="confirmResetData('clear')"
           class="w-full text-left p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 hover:border-rose-500 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition">
-          <div class="text-sm font-semibold text-rose-700 dark:text-rose-400">Kosongkan Semua Item Desain</div>
+          <div class="text-sm font-semibold text-rose-700 dark:text-rose-400">Kosongkan Semua Proker &amp; Desain</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Menghapus seluruh nama item desain sambil tetap mempertahankan semua nama proker.
+            Menghapus seluruh proker dan item desain yang sudah ditulis (daftar kementrian tetap tersimpan).
           </div>
         </button>
       </div>
@@ -428,7 +441,7 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /**
-     * KONFIGURASI FIREBASE PERMANEN (OTOMATIS AKTIF DI GITHUB PAGES)
+     * KONFIGURASI FIREBASE LIVE SYNC BERSAMA
      */
     const CUSTOM_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDKn31QeSukFzUsmdxuT--moHC0aZjTzgw",
@@ -440,82 +453,38 @@
     };
 
     /**
-     * KONSTANTA PENYIMPANAN & META DEPARTEMEN
+     * KONSTANTA PENYIMPANAN & DAFTAR KEMENTRIAN
      */
     const STORAGE_KEY = 'checklist_proker_desain_v4_custom';
-    const THEME_STORAGE_KEY = 'checklist_proker_theme_v1';
+    const LOGS_STORAGE_KEY = 'checklist_proker_logs_v4_custom';
+    const THEME_STORAGE_KEY = 'checklist_proker_theme';
     const FIRESTORE_COLLECTION = 'public_checklists';
-    const FIRESTORE_DOC_ID = 'proker_checklist_shared_v2';
+    const FIRESTORE_DOC_ID = 'proker_checklist_custom_v1';
 
     const DEPARTMENTS = [
-      { id: 'DPP',    label: 'DPP',    color: 'indigo',  bar: 'bg-indigo-500',  badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/70' },
-      { id: 'KWU',    label: 'KWU',    color: 'amber',   bar: 'bg-amber-500',   badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/70' },
-      { id: 'OrKes',  label: 'OrKes',  color: 'emerald', bar: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/70' },
-      { id: 'Pendik', label: 'Pendik', color: 'sky',     bar: 'bg-sky-500',     badge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200/70 dark:border-sky-800/70' },
-      { id: 'PinWar', label: 'PinWar', color: 'violet',  bar: 'bg-violet-500',  badge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300 border-violet-200/70 dark:border-violet-800/70' },
-      { id: 'SenBud', label: 'SenBud', color: 'rose',    bar: 'bg-rose-500',    badge: 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/70' },
-      { id: 'SosKem', label: 'SosKem', color: 'teal',    bar: 'bg-teal-500',    badge: 'bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300 border-teal-200/70 dark:border-teal-800/70' },
-      { id: 'SesKab', label: 'SesKab', color: 'fuchsia', bar: 'bg-fuchsia-500', badge: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300 border-fuchsia-200/70 dark:border-fuchsia-800/70' }
+      { id: 'DPP', label: 'DPP', bar: 'bg-indigo-500', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60' },
+      { id: 'KWU', label: 'KWU', bar: 'bg-amber-500', badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60' },
+      { id: 'OrKes', label: 'OrKes', bar: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' },
+      { id: 'Pendik', label: 'Pendik', bar: 'bg-sky-500', badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60' },
+      { id: 'PinWar', label: 'PinWar', bar: 'bg-rose-500', badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60' },
+      { id: 'SenBud', label: 'SenBud', bar: 'bg-purple-500', badge: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/60' },
+      { id: 'SosKem', label: 'SosKem', bar: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/60' },
+      { id: 'SesKab', label: 'SesKab', bar: 'bg-slate-600', badge: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
+      { id: 'Redocs', label: 'Redocs', bar: 'bg-fuchsia-500', badge: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/60' },
+      { id: 'Tonti', label: 'Tonti', bar: 'bg-orange-500', badge: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/60' },
+      { id: 'Sekab', label: 'Sekab', bar: 'bg-cyan-500', badge: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/60' }
     ];
 
     /**
-     * DAFTAR PROKER TETAP (33 PROKER - ISI DESAIN KOSONG AGAR DIISI SENDIRI)
+     * DAFTAR PROKER TETAP (DIKOSONGKAN AGAR PROKER & DESAIN DITAMBAH SENDIRI)
      */
-    const DEFAULT_PROKERS = [
-      // *DPP*
-      { dept: 'DPP', proker: 'Bukos' },
-      { dept: 'DPP', proker: 'DDU' },
-      { dept: 'DPP', proker: 'Exchange' },
-      { dept: 'DPP', proker: 'LDK' },
-      { dept: 'DPP', proker: 'Monev' },
-      { dept: 'DPP', proker: 'Orew' },
-      { dept: 'DPP', proker: 'Mandirga' },
-
-      // *KWU*
-      { dept: 'KWU', proker: 'Bakulan' },
-      { dept: 'KWU', proker: 'Bcome' },
-      { dept: 'KWU', proker: 'KB' },
-      { dept: 'KWU', proker: 'MD' },
-      { dept: 'KWU', proker: 'NHT' },
-
-      // *OrKes*
-      { dept: 'OrKes', proker: 'CM' },
-      { dept: 'OrKes', proker: 'Dondar' },
-      { dept: 'OrKes', proker: 'NHSC' },
-
-      // *Pendik*
-      { dept: 'Pendik', proker: 'Aksara' },
-      { dept: 'Pendik', proker: 'Felisia' },
-      { dept: 'Pendik', proker: 'Madison' },
-      { dept: 'Pendik', proker: 'MS' },
-      { dept: 'Pendik', proker: 'TDay' },
-
-      // *PinWar*
-      { dept: 'PinWar', proker: 'GM' },
-      { dept: 'PinWar', proker: 'MMA' },
-      { dept: 'PinWar', proker: 'DP' },
-
-      // *SenBud*
-      { dept: 'SenBud', proker: 'Arture' },
-      { dept: 'SenBud', proker: 'Expo25' },
-      { dept: 'SenBud', proker: 'Expo26' },
-      { dept: 'SenBud', proker: 'TC' },
-
-      // *SosKem*
-      { dept: 'SosKem', proker: 'MCD' },
-      { dept: 'SosKem', proker: 'BB' },
-
-      // *SesKab*
-      { dept: 'SesKab', proker: 'Mantra' },
-      { dept: 'SesKab', proker: 'Raker' },
-      { dept: 'SesKab', proker: 'RKAJTO' },
-      { dept: 'SesKab', proker: 'SPleno' }
-    ];
+    const DEFAULT_PROKERS = [];
 
     /**
      * STATE APLIKASI
      */
     let items = [];
+    let activityLogs = [];
     let activeDept = 'ALL';
     let statusFilter = 'all'; // 'all' | 'pending' | 'done'
     let searchQuery = '';
@@ -550,6 +519,32 @@
       if (!dateObj) return '';
       const d = new Date(dateObj);
       return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatLogTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const now = new Date();
+      const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const isSameDay =
+        d.getDate() === now.getDate() &&
+        d.getMonth() === now.getMonth() &&
+        d.getFullYear() === now.getFullYear();
+      if (isSameDay) return time;
+      const date = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      return `${date}, ${time}`;
+    }
+
+    function addActivityLog(type, text) {
+      activityLogs.unshift({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type,
+        text,
+        at: Date.now()
+      });
+      if (activityLogs.length > 15) {
+        activityLogs = activityLogs.slice(0, 15);
+      }
     }
 
     function refreshIcons() {
@@ -635,19 +630,28 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
             items = parsed;
-            return;
           }
         }
+        const rawLogs = localStorage.getItem(LOGS_STORAGE_KEY);
+        if (rawLogs) {
+          const parsedLogs = JSON.parse(rawLogs);
+          if (Array.isArray(parsedLogs)) {
+            activityLogs = parsedLogs;
+          }
+        }
+        return;
       } catch (err) {
         console.warn('Gagal membaca localStorage:', err);
       }
       items = [];
+      activityLogs = [];
       saveLocalBackup();
     }
 
     function saveLocalBackup() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(activityLogs));
       } catch (err) {
         console.warn('Gagal menyimpan ke localStorage:', err);
       }
@@ -748,8 +752,16 @@
 
             if (snapshot.exists()) {
               const data = snapshot.data();
+              let updated = false;
               if (Array.isArray(data.items)) {
                 items = data.items;
+                updated = true;
+              }
+              if (Array.isArray(data.activityLogs)) {
+                activityLogs = data.activityLogs;
+                updated = true;
+              }
+              if (updated) {
                 saveLocalBackup();
                 renderAll();
               }
@@ -757,6 +769,7 @@
               try {
                 await sdk.setDoc(docRef, {
                   items: items,
+                  activityLogs: activityLogs,
                   updatedAt: Date.now()
                 });
               } catch (writeErr) {
@@ -788,6 +801,7 @@
         const docRef = fbModules.doc(fbDb, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
         await fbModules.setDoc(docRef, {
           items: items,
+          activityLogs: activityLogs,
           updatedAt: Date.now()
         });
         lastSyncedTime = new Date();
@@ -832,17 +846,23 @@
       const total = items.length;
       const done = items.filter((it) => it.done).length;
       const pending = total - done;
-      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
-      document.getElementById('overallPercent').textContent = `${percent}%`;
+      // Hitung jumlah proker unik yang sudah ditambahkan
+      const allProkerKeys = new Set(DEFAULT_PROKERS.map((p) => `${p.dept}::${p.proker}`));
+      items.forEach((it) => {
+        allProkerKeys.add(`${it.dept}::${it.proker}`);
+      });
+
+      document.getElementById('statTotalProkers').textContent = allProkerKeys.size;
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statDone').textContent = done;
-      document.getElementById('statPending').textContent = pending;
-      document.getElementById('overallBar').style.width = `${percent}%`;
-      document.getElementById('overallSubtext').textContent =
-        total === 0
-          ? 'Belum ada item desain. Tulis langsung pada kotak di dalam masing-masing proker.'
-          : `${done} dari ${total} item desain & publikasi telah diselesaikan.`;
+
+      const pendingBadge = document.getElementById('statPendingBadge');
+      if (pendingBadge) {
+        pendingBadge.textContent = `${pending} belum selesai`;
+      }
+
+      renderActivityLogs();
 
       // Render Per-Department Cards
       const grid = document.getElementById('deptProgressGrid');
@@ -877,13 +897,50 @@
       }).join('');
     }
 
+    function renderActivityLogs() {
+      const listEl = document.getElementById('activityLogList');
+      if (!listEl) return;
+
+      const recent = activityLogs.slice(0, 4);
+      if (recent.length === 0) {
+        listEl.innerHTML = `
+          <p class="text-xs text-slate-400 dark:text-slate-500 italic py-1">
+            Belum ada aktivitas. Mulai tulis atau centang desain di bawah.
+          </p>
+        `;
+        return;
+      }
+
+      const dotColors = {
+        done: 'bg-emerald-500',
+        add: 'bg-indigo-500',
+        undone: 'bg-amber-500',
+        edit: 'bg-sky-500',
+        delete: 'bg-rose-500',
+        reset: 'bg-slate-400'
+      };
+
+      listEl.innerHTML = recent.map((log) => {
+        const dot = dotColors[log.type] || 'bg-slate-400';
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/50 dark:border-slate-800/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full ${dot} shrink-0"></span>
+              <span class="text-slate-700 dark:text-slate-200 truncate" title="${escapeHtml(log.text)}">${escapeHtml(log.text)}</span>
+            </div>
+            <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">${escapeHtml(formatLogTime(log.at))}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderDeptTabs() {
       const container = document.getElementById('deptTabs');
       if (!container) return;
 
       const allCount = items.length;
       const pills = [
-        { id: 'ALL', label: 'Semua Departemen', count: allCount },
+        { id: 'ALL', label: 'Semua Kementrian', count: allCount },
         ...DEPARTMENTS.map((d) => ({
           id: d.id,
           label: d.label,
@@ -1039,28 +1096,25 @@
                 <div class="flex items-center gap-1 shrink-0">
                   ${pTotal > 0 ? `
                     <button onclick="toggleProkerGroup('${safeDeptAttr}', '${safeProkerAttr}')"
-                      title="${pAllDone ? 'Batalkan semua centang proker ini' : 'Centang semua item proker ini'}"
-                      class="p-1.5 rounded-lg text-xs font-medium ${
-                        pAllDone
-                          ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
-                          : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
-                      } transition">
-                      <i data-lucide="${pAllDone ? 'check-check' : 'list-checks'}" class="w-4 h-4"></i>
+                      title="${pAllDone ? 'Batalkan centang semua di proker ini' : 'Tandai semua selesai di proker ini'}"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition">
+                      <i data-lucide="${pAllDone ? 'x-circle' : 'check-check'}" class="w-4 h-4"></i>
                     </button>
                   ` : ''}
                   <button onclick="openAddModal('${safeDeptAttr}', '${safeProkerAttr}')"
-                    title="Tambah item ke proker ${escapeHtml(prokerName)}"
+                    title="Tambah item via modal ke ${escapeHtml(prokerName)}"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
                 </div>
               </div>
 
-              <!-- Proker Items & Quick Add -->
+              <!-- Proker Body & Quick Add -->
               ${isCollapsed ? '' : `
-                <div class="p-3 space-y-2 flex-1">
+                <div class="p-3 space-y-2">
                   ${itemsHtml}
-                  <form onsubmit="quickAddItem(event, '${safeDeptAttr}', '${safeProkerAttr}', '${quickInputId}')" class="flex items-center gap-1.5 pt-1.5">
+
+                  <form onsubmit="quickAddItem(event, '${safeDeptAttr}', '${safeProkerAttr}', '${quickInputId}')" class="pt-1.5 flex items-center gap-1.5">
                     <input
                       type="text"
                       id="${quickInputId}"
@@ -1068,7 +1122,7 @@
                       class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
                     />
                     <button type="submit" title="Tambahkan desain"
-                      class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white dark:bg-indigo-950/70 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white border border-indigo-200/70 dark:border-indigo-800/70 transition shrink-0">
+                      class="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
                       <i data-lucide="plus" class="w-4 h-4"></i>
                     </button>
                   </form>
@@ -1078,7 +1132,47 @@
           `);
         });
 
-        if (prokerCardsHtml.length === 0) return;
+        if (prokerCardsHtml.length === 0) {
+          // Tetap tampilkan kementrian baru yang belum punya proker agar bisa langsung diisi
+          const deptMatchesQuery = !q || deptId.toLowerCase().includes(q);
+          if (prokerNames.length === 0 && statusFilter === 'all' && deptMatchesQuery) {
+            const safeDeptAttr = escapeHtml(deptId).replace(/'/g, "\\'");
+            const prokerInputId = makeSafeDomId(`new_proker_${deptId}`);
+            const itemInputId = makeSafeDomId(`new_item_${deptId}`);
+            prokerCardsHtml.push(`
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 shadow-soft dark:shadow-soft-dark p-4 space-y-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Belum ada proker di ${escapeHtml(deptMeta.label)}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tambahkan proker &amp; desain pertama di bawah ini.</p>
+                </div>
+                <form onsubmit="quickAddProkerAndItem(event, '${safeDeptAttr}', '${prokerInputId}', '${itemInputId}')" class="space-y-2">
+                  <input
+                    type="text"
+                    id="${prokerInputId}"
+                    required
+                    placeholder="Nama Proker..."
+                    class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
+                  />
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      id="${itemInputId}"
+                      required
+                      placeholder="Nama desain pertama (Enter)..."
+                      class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
+                    />
+                    <button type="submit" title="Tambahkan proker & desain"
+                      class="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            `);
+          } else {
+            return;
+          }
+        }
 
         const deptAllItems = items.filter((it) => it.dept === deptId);
         const deptDoneCount = deptAllItems.filter((it) => it.done).length;
@@ -1098,7 +1192,7 @@
               <button onclick="openAddModal('${escapeHtml(deptId)}')"
                 class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                <span>Tambah di ${escapeHtml(deptMeta.label)}</span>
+                <span>Tambah Proker / Desain</span>
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
@@ -1113,7 +1207,7 @@
       if (hasFilter) {
         filterInfo.classList.remove('hidden');
         const statusLabel = statusFilter === 'done' ? 'Sudah Selesai' : statusFilter === 'pending' ? 'Belum Selesai' : 'Semua Status';
-        const deptLabel = activeDept === 'ALL' ? 'Semua Departemen' : activeDept;
+        const deptLabel = activeDept === 'ALL' ? 'Semua Kementrian' : activeDept;
         const searchLabel = searchQuery.trim() ? ` • kata kunci "${searchQuery.trim()}"` : '';
         filterSummaryText.textContent = `Menampilkan ${visibleProkerCount} proker / ${visibleItemCount} item (${deptLabel} • ${statusLabel}${searchLabel})`;
       } else {
@@ -1146,20 +1240,44 @@
         name,
         done: false
       });
+      addActivityLog('add', `"${name}" ditambahkan ke ${proker}`);
 
       renderAll();
-      // Kembalikan fokus ke input proker yang sama agar mudah ketik item berikutnya
-      const nextInput = document.getElementById(inputId);
-      if (nextInput) nextInput.focus();
-
       await persistChanges();
-      showToast(`"${name}" ditambahkan ke ${proker}.`, 'success');
+      showToast(`"${name}" ditambahkan ke ${dept} - ${proker}.`, 'success');
+    }
+
+    async function quickAddProkerAndItem(event, dept, prokerInputId, itemInputId) {
+      event.preventDefault();
+      const prokerEl = document.getElementById(prokerInputId);
+      const itemEl = document.getElementById(itemInputId);
+      if (!prokerEl || !itemEl) return;
+      const proker = prokerEl.value.trim();
+      const name = itemEl.value.trim();
+      if (!proker || !name) return;
+
+      items.push({
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        dept,
+        proker,
+        name,
+        done: false
+      });
+      addActivityLog('add', `"${name}" ditambahkan ke ${proker} (${dept})`);
+
+      renderAll();
+      await persistChanges();
+      showToast(`Proker "${proker}" & desain "${name}" ditambahkan ke ${dept}.`, 'success');
     }
 
     async function toggleItem(id) {
       const target = items.find((it) => it.id === id);
       if (!target) return;
       target.done = !target.done;
+      addActivityLog(
+        target.done ? 'done' : 'undone',
+        `${target.name} (${target.proker}) ${target.done ? 'selesai' : 'batal selesai'}`
+      );
       renderAll();
       await persistChanges();
     }
@@ -1171,6 +1289,10 @@
       groupItems.forEach((it) => {
         it.done = !allDone;
       });
+      addActivityLog(
+        allDone ? 'undone' : 'done',
+        `Semua desain ${proker} ${allDone ? 'dibatalkan centangnya' : 'selesai'}`
+      );
       renderAll();
       await persistChanges();
       showToast(
@@ -1307,6 +1429,7 @@
           target.name = name;
           target.done = done;
         }
+        addActivityLog('edit', `"${name}" (${proker}) diperbarui`);
         showToast('Item berhasil diperbarui.', 'success');
       } else {
         items.push({
@@ -1316,6 +1439,7 @@
           name,
           done
         });
+        addActivityLog('add', `"${name}" ditambahkan ke ${proker}`);
         showToast(`"${name}" ditambahkan ke ${dept} - ${proker}.`, 'success');
       }
 
@@ -1343,7 +1467,11 @@
 
     async function confirmDeleteItem() {
       if (!pendingDeleteId) return;
+      const target = items.find((it) => it.id === pendingDeleteId);
       items = items.filter((it) => it.id !== pendingDeleteId);
+      if (target) {
+        addActivityLog('delete', `"${target.name}" (${target.proker}) dihapus`);
+      }
       closeDeleteModal();
       renderAll();
       await persistChanges();
@@ -1365,10 +1493,12 @@
     async function confirmResetData(mode) {
       if (mode === 'uncheck') {
         items.forEach((it) => { it.done = false; });
-        showToast('Semua tanda centang berhasil dikosongkan (0%).', 'success');
+        addActivityLog('reset', 'Semua tanda centang di-reset');
+        showToast('Semua tanda centang berhasil dikosongkan.', 'success');
       } else {
         items = [];
-        showToast('Semua item desain dikosongkan. Seluruh nama proker tetap tersimpan.', 'success');
+        addActivityLog('reset', 'Semua proker & item desain dikosongkan');
+        showToast('Semua proker dan item desain dikosongkan. Daftar kementrian tetap tersimpan.', 'success');
       }
       closeResetModal();
       renderAll();
