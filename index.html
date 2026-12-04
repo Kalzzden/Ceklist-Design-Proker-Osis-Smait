@@ -77,13 +77,10 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Hidden File Input untuk Import JSON -->
-  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
-
   <!-- Sticky Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Live Sync Indicator -->
+      <!-- Brand & Live Sync Status Indicator Only -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
           <i data-lucide="check-square" class="w-5 h-5"></i>
@@ -92,7 +89,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
             Checklist Desain & Publikasi
           </h1>
-          <div id="syncIndicator" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <div id="syncIndicator" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 select-none">
             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span class="truncate">Menghubungkan Live Sync...</span>
           </div>
@@ -101,14 +98,8 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button onclick="openCloudModal()" id="cloudSyncBtn" title="Status & Pengaturan Live Sync"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/70 transition">
-          <i data-lucide="cloud" class="w-4 h-4"></i>
-          <span id="cloudBtnText">Live Sync</span>
-        </button>
-
         <button onclick="openAddModal()" title="Tambah Item Baru"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Tambah</span>
         </button>
@@ -119,19 +110,7 @@
           <span class="hidden sm:inline">Salin WA</span>
         </button>
 
-        <button onclick="exportBackupJSON()" title="Export Backup JSON"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Export</span>
-        </button>
-
-        <button onclick="triggerImportJSON()" title="Import Backup JSON"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition">
-          <i data-lucide="upload" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Import</span>
-        </button>
-
-        <button onclick="openResetModal()" title="Uncheck Semua atau Reset Data"
+        <button onclick="openResetModal()" title="Uncheck Semua atau Kosongkan Item"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60 border border-rose-200/70 dark:border-rose-800/60 transition">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Reset</span>
@@ -146,7 +125,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
 
     <!-- Dashboard Statistik -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -203,6 +182,43 @@
       </div>
     </section>
 
+    <!-- Kotak Pengingat Arsip Google Drive -->
+    <section class="bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/90 dark:border-amber-800/70 rounded-2xl p-4 sm:p-5 shadow-soft dark:shadow-soft-dark">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="folder-archive" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              Pengingat Arsip Desain
+            </p>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
+              Jangan lupa, sebelum di-checklist pastikan desain sudah diarsipkan di Google Drive.
+            </p>
+            <a
+              href="https://drive.google.com/drive/u/1/folders/1YpIHrNUq7BtbBPH_GIPdp8L5Q1xE_mPY"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block mt-1 text-xs text-amber-800/90 dark:text-amber-300/90 underline underline-offset-2 break-all hover:text-amber-950 dark:hover:text-amber-200 transition"
+            >
+              https://drive.google.com/drive/u/1/folders/1YpIHrNUq7BtbBPH_GIPdp8L5Q1xE_mPY
+            </a>
+          </div>
+        </div>
+
+        <a
+          href="https://drive.google.com/drive/u/1/folders/1YpIHrNUq7BtbBPH_GIPdp8L5Q1xE_mPY"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-600/20 shrink-0 transition"
+        >
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Buka Google Drive</span>
+        </a>
+      </div>
+    </section>
+
     <!-- Search & Filter Bar -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft dark:shadow-soft-dark space-y-3.5">
       <div class="flex flex-col md:flex-row gap-3">
@@ -213,7 +229,7 @@
             type="text"
             id="searchInput"
             oninput="handleSearch(this.value)"
-            placeholder="Cari item, proker, atau departemen (misal: Feed, MMT, NHSC, Arture)..."
+            placeholder="Cari item, proker, atau departemen (misal: Bukos, NHSC, Arture, Flayer)..."
             class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition placeholder:text-slate-400"
           />
           <button
@@ -282,7 +298,7 @@
   <!-- Footer -->
   <footer class="mt-auto py-5 border-t border-slate-200/70 dark:border-slate-800/80 text-center px-4">
     <p class="text-xs text-slate-500 dark:text-slate-400">
-      Perubahan tersimpan otomatis di perangkat &amp; disinkronkan real-time melalui <strong>Live Sync Firebase</strong>. Gunakan tombol <strong>Salin WA</strong> untuk laporan grup.
+      Perubahan tersimpan otomatis &amp; disinkronkan real-time bersama tim. Gunakan tombol <strong>Salin WA</strong> untuk laporan grup.
     </p>
   </footer>
 
@@ -370,7 +386,7 @@
           <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Opsi Reset Checklist</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Perubahan akan ikut tersinkronisasi jika Live Sync aktif.
+              Perubahan akan ikut tersinkronisasi secara real-time bersama tim.
             </p>
           </div>
         </div>
@@ -384,15 +400,15 @@
           class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 hover:bg-amber-50/50 dark:hover:bg-amber-950/30 transition">
           <div class="text-sm font-semibold text-slate-900 dark:text-white">Uncheck Semua Item (0%)</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Menghapus semua tanda centang tanpa menghapus item yang pernah kamu tambahkan.
+            Menghapus semua tanda centang tanpa menghapus item desain yang sudah ditulis.
           </div>
         </button>
 
-        <button onclick="confirmResetData('default')"
+        <button onclick="confirmResetData('clear')"
           class="w-full text-left p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 hover:border-rose-500 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition">
-          <div class="text-sm font-semibold text-rose-700 dark:text-rose-400">Kembalikan ke Daftar Awal (175 Item Unchecked)</div>
+          <div class="text-sm font-semibold text-rose-700 dark:text-rose-400">Kosongkan Semua Item Desain</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Mereset seluruh daftar kembali persis ke bawaan awal dalam kondisi 0% selesai.
+            Menghapus seluruh nama item desain sambil tetap mempertahankan semua nama proker.
           </div>
         </button>
       </div>
@@ -402,68 +418,6 @@
           class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
           Tutup
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Status & Pengaturan Live Sync Firebase -->
-  <div id="cloudModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <i data-lucide="cloud" class="w-4 h-4"></i>
-          </div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Live Sync Bersama (Firebase)</h2>
-        </div>
-        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-        <!-- Status Box -->
-        <div id="cloudModalStatusBox" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm">
-          <!-- Updated by JS -->
-        </div>
-
-        <!-- Checklist Persyaratan Firebase -->
-        <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-          <p class="font-bold text-indigo-700 dark:text-indigo-300">Pastikan 3 pengaturan di Firebase Console aktif:</p>
-          <p>1. <strong>Authentication &rarr; Sign-in method &rarr; Anonymous</strong> berstatus <em>Enabled</em>.</p>
-          <p>2. <strong>Authentication &rarr; Settings &rarr; Authorized domains</strong> mencakup domain GitHub Pages (misal <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900">kalzzden.github.io</code>).</p>
-          <p>3. <strong>Firestore Database &rarr; Rules</strong> mengizinkan koleksi <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900">public_checklists/{docId}</code> dengan <code class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900">allow read, write: if request.auth != null;</code>.</p>
-        </div>
-
-        <!-- Optional Override Config Form -->
-        <div>
-          <label for="cloudConfigInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-            Override Config Lokal (Opsional - Format JSON)
-          </label>
-          <textarea id="cloudConfigInput" rows="5"
-            placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
-            class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"></textarea>
-          <p class="text-[11px] text-slate-400 mt-1">
-            Config permanen project <strong>checklist-proker</strong> sudah tertanam otomatis di file <code>index.html</code> ini. Isi kolom di atas hanya jika ingin mengganti project sementara di browser ini.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="clearCustomCloudConfig()"
-            class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-            Gunakan Config Bawaan File
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="retryCloudConnection()"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-              Hubungkan Ulang
-            </button>
-            <button type="button" onclick="saveCustomCloudConfig()"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
-              Simpan Config
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -488,11 +442,10 @@
     /**
      * KONSTANTA PENYIMPANAN & META DEPARTEMEN
      */
-    const STORAGE_KEY = 'checklist_proker_desain_v3_live';
+    const STORAGE_KEY = 'checklist_proker_desain_v4_custom';
     const THEME_STORAGE_KEY = 'checklist_proker_theme_v1';
-    const CLOUD_CONFIG_STORAGE_KEY = 'checklist_proker_cloud_override_v1';
     const FIRESTORE_COLLECTION = 'public_checklists';
-    const FIRESTORE_DOC_ID = 'proker_checklist_shared';
+    const FIRESTORE_DOC_ID = 'proker_checklist_shared_v2';
 
     const DEPARTMENTS = [
       { id: 'DPP',    label: 'DPP',    color: 'indigo',  bar: 'bg-indigo-500',  badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/70' },
@@ -506,57 +459,57 @@
     ];
 
     /**
-     * DATA AWAL LENGKAP (175 ITEM - SEMUA UNCHECKED / 0%)
+     * DAFTAR PROKER TETAP (33 PROKER - ISI DESAIN KOSONG AGAR DIISI SENDIRI)
      */
-    const RAW_INITIAL_DATA = [
+    const DEFAULT_PROKERS = [
       // *DPP*
-      { dept: 'DPP', proker: 'Bukos', items: ['Flayer - Bukos', 'Frame - Bukos', 'Sampul D - Bukos', 'Sampul B - Bukos'] },
-      { dept: 'DPP', proker: 'DDU', items: ['Flayer 1 - DDU', 'Flayer 2 - DDU', 'Frame - DDU', 'MMT - DDU', 'Sertif - DDU', 'Feed - DDU'] },
-      { dept: 'DPP', proker: 'Exchange', items: ['Flayer - Exchange', 'Frame - Exchange', 'Feed - Exchange'] },
-      { dept: 'DPP', proker: 'LDK', items: ['Flayer 1 - LDK', 'Flayer 2 - LDK', 'Frame - LDK', 'Sertif - LDK'] },
-      { dept: 'DPP', proker: 'Monev', items: ['Flayer - Monev', 'Frame - Monev'] },
-      { dept: 'DPP', proker: 'Orew', items: ['Flayer - Orew', 'Invicard - Orew', 'Medali - Orew', 'Sertif - Orew'] },
-      { dept: 'DPP', proker: 'Mandirga', items: ['Nov - Mandirga', 'Des - Mandirga', 'Jan - Mandirga', 'Feb - Mandirga', 'Mar - Mandirga', 'Apr - Mandirga', 'Mei - Mandirga', 'Jul - Mandirga'] },
+      { dept: 'DPP', proker: 'Bukos' },
+      { dept: 'DPP', proker: 'DDU' },
+      { dept: 'DPP', proker: 'Exchange' },
+      { dept: 'DPP', proker: 'LDK' },
+      { dept: 'DPP', proker: 'Monev' },
+      { dept: 'DPP', proker: 'Orew' },
+      { dept: 'DPP', proker: 'Mandirga' },
 
       // *KWU*
-      { dept: 'KWU', proker: 'Bakulan', items: ['Bakulan (-)'] },
-      { dept: 'KWU', proker: 'Bcome', items: ['Flayer 1 - Bcome', 'Flayer 2 - Bcome', 'Flayer 3 - Bcome', 'Frame - Bcome'] },
-      { dept: 'KWU', proker: 'KB', items: ['Flayer - KB', 'Flayer 2 - KB', 'Flayer 3 - KB', 'Frame - KB', 'MMT - KB', 'Feed - KB', 'Sertif (all) - KB'] },
-      { dept: 'KWU', proker: 'MD', items: ['Flayer - MD', 'Frame - MD', 'Sertif - MD'] },
-      { dept: 'KWU', proker: 'NHT', items: ['Flayer - NHT', 'Frame - NHT', 'Header GF - NHT', 'Kaos - NHT', 'Feed - NHT'] },
+      { dept: 'KWU', proker: 'Bakulan' },
+      { dept: 'KWU', proker: 'Bcome' },
+      { dept: 'KWU', proker: 'KB' },
+      { dept: 'KWU', proker: 'MD' },
+      { dept: 'KWU', proker: 'NHT' },
 
       // *OrKes*
-      { dept: 'OrKes', proker: 'CM', items: ['Flayer - CM', 'FRAME - CM', 'MMT - CM', 'Sticker - CM', 'Feed - CM'] },
-      { dept: 'OrKes', proker: 'Dondar', items: ['Flayer 1 - Dondar', 'Flayer 2 - Dondar', 'Frame - Dondar', 'MMT - Dondar', 'Vandel - Dondar', 'Feed - Dondar'] },
-      { dept: 'OrKes', proker: 'NHSC', items: ['Flayer - NHSC', 'Frame - NHSC', 'MMT - NHSC', 'Maskot - NHSC', 'BIB Number - NHSC', 'Sertif - NHSC', 'Sticker - NHSC', 'Feed - NHSC'] },
+      { dept: 'OrKes', proker: 'CM' },
+      { dept: 'OrKes', proker: 'Dondar' },
+      { dept: 'OrKes', proker: 'NHSC' },
 
       // *Pendik*
-      { dept: 'Pendik', proker: 'Aksara', items: ['Flayer - Aksara', 'Flayer Pemenang - Aksara', 'Frame - Aksara', 'Header GF - Aksara', 'Medal - Aksara', 'Poster - Aksara', 'Sertif - Aksara', 'Feed - Aksara'] },
-      { dept: 'Pendik', proker: 'Felisia', items: ['Flayer 1 - Felisia', 'Flayer 2 - Felisia', 'Flayer SMP - Felisia', 'Flayer SMA - Felisia', 'Cue Card - Felisia', 'Background - Felisia', 'MMT - Felisia', 'Flayer PO - Felisia', 'Sertif - Felisia', 'Feed - Felisia'] },
-      { dept: 'Pendik', proker: 'Madison', items: ['Cover Notebook - Madison', 'Bio - Madison', 'Che - Madison', 'Eco - Madison', 'Eng - Madison', 'Geo - Madison', 'His - Madison', 'Keb - Madison', 'Math - Madison', 'Phy - Madison'] },
-      { dept: 'Pendik', proker: 'MS', items: ['Flayer - MS', 'Frame - MS', 'Flayer Pemenang - MS'] },
-      { dept: 'Pendik', proker: 'TDay', items: ['Flayer - TDay', 'Frame - TDay', 'MMT - TDay', 'Cue Card - Tday', 'Flag - Tday', 'Totebag - Tday', 'Feed - Tday'] },
+      { dept: 'Pendik', proker: 'Aksara' },
+      { dept: 'Pendik', proker: 'Felisia' },
+      { dept: 'Pendik', proker: 'Madison' },
+      { dept: 'Pendik', proker: 'MS' },
+      { dept: 'Pendik', proker: 'TDay' },
 
       // *PinWar*
-      { dept: 'PinWar', proker: 'GM', items: ['Flayer - GM', 'Frame - GM', 'MMT - GM', 'Sticker - GM', 'Feed - GM'] },
-      { dept: 'PinWar', proker: 'MMA', items: ['Flayer - MMA', 'Frame - MMA', 'Kaos - MMA', 'MMT - MMA', 'Medal - MMA', 'Feed - MMA'] },
-      { dept: 'PinWar', proker: 'DP', items: ['Flayer - DP', 'Flayer 2 - DP', 'Frame - DP', 'MMT - DP', 'Sertif - DP', 'Sticker - DP', 'Feed - DP'] },
+      { dept: 'PinWar', proker: 'GM' },
+      { dept: 'PinWar', proker: 'MMA' },
+      { dept: 'PinWar', proker: 'DP' },
 
       // *SenBud*
-      { dept: 'SenBud', proker: 'Arture', items: ['Flayer Puncak - Arture', 'Flayer Pekan - Arture', 'Flayer H-1 - Arture', 'Flayer H-2 - Artureb', 'Photobooth 4r - Arture', 'Newspaper Photobooth - Arture', 'Frame - Arture', 'Gate - Arture', 'Invicard - Arture', 'Karton Pembukaan - Arture', 'MMT - Arture', 'Sertifspon - Arture', 'Propospon - Arture'] },
-      { dept: 'SenBud', proker: 'Expo25', items: ['Flayer - Expo25', 'MMT - Expo25', 'Feed - Expo25'] },
-      { dept: 'SenBud', proker: 'Expo26', items: ['Flayer - Expo26', 'Frame - Expo26', 'MMT - Expo26'] },
-      { dept: 'SenBud', proker: 'TC', items: ['Flayer - TC', 'Flayer CS - TC', 'Flayer H-1 - TC', 'Flayer H-2 - TC', 'Flayer Jadwal 1 - TC', 'Flayer Jadwal 2 - TC', 'Photobooth - TC', 'Propospon - TC', 'Sertifspon - TC', 'Vandel - TC', 'Frame - TC', 'Buku Tamu - TC', 'Feed - TC'] },
+      { dept: 'SenBud', proker: 'Arture' },
+      { dept: 'SenBud', proker: 'Expo25' },
+      { dept: 'SenBud', proker: 'Expo26' },
+      { dept: 'SenBud', proker: 'TC' },
 
       // *SosKem*
-      { dept: 'SosKem', proker: 'MCD', items: ['Flayer - MCD', 'Frame - MCD', 'MMT - MCD'] },
-      { dept: 'SosKem', proker: 'BB', items: ['Flayer - BB', 'Frame - BB', 'Greeting Card - BB'] },
+      { dept: 'SosKem', proker: 'MCD' },
+      { dept: 'SosKem', proker: 'BB' },
 
       // *SesKab*
-      { dept: 'SesKab', proker: 'Mantra', items: ['Flayer - Mantra', 'Frame - Mantra'] },
-      { dept: 'SesKab', proker: 'Raker', items: ['Flayer - Raker', 'Frame - Raker'] },
-      { dept: 'SesKab', proker: 'RKAJTO', items: ['Flayer - RKAJTO', 'Frame - RKAJTO', 'MMT - RKAJTO'] },
-      { dept: 'SesKab', proker: 'SPleno', items: ['Flayer - SPleno', 'Frame - SPleno', 'MMT - SPleno', 'Feed - SPleno'] }
+      { dept: 'SesKab', proker: 'Mantra' },
+      { dept: 'SesKab', proker: 'Raker' },
+      { dept: 'SesKab', proker: 'RKAJTO' },
+      { dept: 'SesKab', proker: 'SPleno' }
     ];
 
     /**
@@ -575,29 +528,11 @@
     let fbDb = null;
     let fbUnsubscribe = null;
     let isCloudConnected = false;
-    let lastCloudError = '';
     let lastSyncedTime = null;
 
     /**
      * UTILITAS DASAR
      */
-    function buildInitialItems() {
-      const result = [];
-      let counter = 1;
-      RAW_INITIAL_DATA.forEach((group) => {
-        group.items.forEach((name) => {
-          result.push({
-            id: `init_${counter++}`,
-            dept: group.dept,
-            proker: group.proker,
-            name: name,
-            done: false
-          });
-        });
-      });
-      return result;
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -605,6 +540,10 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function makeSafeDomId(str) {
+      return 'qa_' + String(str).replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
     function formatClock(dateObj) {
@@ -694,7 +633,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             items = parsed;
             return;
           }
@@ -702,7 +641,7 @@
       } catch (err) {
         console.warn('Gagal membaca localStorage:', err);
       }
-      items = buildInitialItems();
+      items = [];
       saveLocalBackup();
     }
 
@@ -724,33 +663,11 @@
     }
 
     /**
-     * CLOUD SYNC (FIREBASE FIRESTORE REAL-TIME)
+     * CLOUD SYNC (FIREBASE FIRESTORE REAL-TIME - HANYA TANDA INDIKATOR)
      */
-    function getResolvedFirebaseConfig() {
-      // 1. Cek override lokal dari Modal Live Sync
-      try {
-        const savedConfig = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
-        if (savedConfig) {
-          const parsed = JSON.parse(savedConfig);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (err) {
-        console.warn('Gagal membaca override cloud config:', err);
-      }
-
-      // 2. Gunakan konfigurasi permanen yang tertanam di index.html
-      if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
-        return CUSTOM_FIREBASE_CONFIG;
-      }
-
-      return null;
-    }
-
     function updateSaveIndicator(state) {
       const el = document.getElementById('syncIndicator');
-      const btn = document.getElementById('cloudSyncBtn');
-      const btnText = document.getElementById('cloudBtnText');
-      if (!el || !btn || !btnText) return;
+      if (!el) return;
 
       if (state === 'synced') {
         const timeStr = lastSyncedTime ? ` • ${formatClock(lastSyncedTime)}` : '';
@@ -758,8 +675,6 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span class="text-emerald-600 dark:text-emerald-400 font-medium truncate">Live Sync Bersama • Tersinkron${timeStr}</span>
         `;
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/70 transition';
-        btnText.textContent = 'Live Sync Aktif';
       } else if (state === 'saving') {
         el.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
@@ -770,23 +685,17 @@
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span class="truncate">Menghubungkan Live Sync...</span>
         `;
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/70 transition';
-        btnText.textContent = 'Live Sync';
       } else if (state === 'error') {
         el.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-rose-500"></span>
           <span class="text-rose-600 dark:text-rose-400 font-medium truncate">Mode Lokal (Live Sync terkendala)</span>
         `;
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-800/70 transition';
-        btnText.textContent = 'Cek Live Sync';
       } else {
         const timeStr = formatClock(new Date());
         el.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span class="truncate">Mode Lokal • Tersimpan ${timeStr}</span>
         `;
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/70 transition';
-        btnText.textContent = 'Setup Live Sync';
       }
     }
 
@@ -803,16 +712,14 @@
     }
 
     async function initCloudSync() {
-      const config = getResolvedFirebaseConfig();
-      if (!config) {
+      const config = CUSTOM_FIREBASE_CONFIG;
+      if (!config || !config.apiKey || !config.projectId) {
         isCloudConnected = false;
-        lastCloudError = 'Konfigurasi Firebase belum dipasang.';
         updateSaveIndicator('local');
         return;
       }
 
       updateSaveIndicator('connecting');
-      lastCloudError = '';
 
       try {
         if (fbUnsubscribe) {
@@ -821,8 +728,6 @@
         }
 
         const sdk = await loadFirebaseSDKs();
-
-        // Buat atau pakai ulang instance Firebase App
         const appName = `checklist_app_${config.projectId}`;
         const existingApps = sdk.getApps ? sdk.getApps() : [];
         fbApp = existingApps.find((a) => a.name === appName) || sdk.initializeApp(config, appName);
@@ -839,7 +744,6 @@
           docRef,
           async (snapshot) => {
             isCloudConnected = true;
-            lastCloudError = '';
             lastSyncedTime = new Date();
 
             if (snapshot.exists()) {
@@ -850,7 +754,6 @@
                 renderAll();
               }
             } else {
-              // Dokumen pertama kali dibuat: unggah data awal ke Firestore
               try {
                 await sdk.setDoc(docRef, {
                   items: items,
@@ -865,7 +768,6 @@
           (err) => {
             console.error('Firestore listener error:', err);
             isCloudConnected = false;
-            lastCloudError = err.message || err.code || 'Koneksi Firestore terputus.';
             updateSaveIndicator('error');
             if (err && err.code === 'permission-denied') {
               showToast('Akses Firestore ditolak. Pastikan Rules public_checklists sudah dipublikasikan.', 'error');
@@ -875,14 +777,7 @@
       } catch (err) {
         console.error('Gagal menginisialisasi Live Cloud Sync:', err);
         isCloudConnected = false;
-        lastCloudError = err.message || err.code || 'Gagal terhubung ke Firebase.';
         updateSaveIndicator('error');
-
-        if (err && err.code === 'auth/operation-not-allowed') {
-          showToast('Aktifkan metode login Anonymous di Firebase Authentication.', 'error');
-        } else if (err && err.code === 'auth/unauthorized-domain') {
-          showToast('Tambahkan domain website ini di Firebase Auth > Authorized domains.', 'error');
-        }
       }
     }
 
@@ -899,10 +794,27 @@
         updateSaveIndicator('synced');
       } catch (err) {
         console.error('Gagal menyimpan ke Firestore:', err);
-        lastCloudError = err.message || err.code || 'Gagal menulis ke Firestore.';
         updateSaveIndicator('error');
-        showToast('Gagal menyimpan ke cloud. Data tetap aman tersimpan di browser lokal.', 'warning');
+        showToast('Gagal menyimpan ke cloud. Data tetap aman tersimpan di perangkat.', 'warning');
       }
+    }
+
+    /**
+     * GABUNGKAN DAFTAR PROKER TETAP + PROKER TAMBAHAN
+     */
+    function getProkersForDept(deptId) {
+      const names = [];
+      DEFAULT_PROKERS.forEach((p) => {
+        if (p.dept === deptId && !names.includes(p.proker)) {
+          names.push(p.proker);
+        }
+      });
+      items.forEach((it) => {
+        if (it.dept === deptId && !names.includes(it.proker)) {
+          names.push(it.proker);
+        }
+      });
+      return names;
     }
 
     /**
@@ -927,7 +839,10 @@
       document.getElementById('statDone').textContent = done;
       document.getElementById('statPending').textContent = pending;
       document.getElementById('overallBar').style.width = `${percent}%`;
-      document.getElementById('overallSubtext').textContent = `${done} dari ${total} item desain & publikasi telah diselesaikan.`;
+      document.getElementById('overallSubtext').textContent =
+        total === 0
+          ? 'Belum ada item desain. Tulis langsung pada kotak di dalam masing-masing proker.'
+          : `${done} dari ${total} item desain & publikasi telah diselesaikan.`;
 
       // Render Per-Department Cards
       const grid = document.getElementById('deptProgressGrid');
@@ -1005,20 +920,6 @@
       });
     }
 
-    function getFilteredItems() {
-      const q = searchQuery.trim().toLowerCase();
-      return items.filter((it) => {
-        if (activeDept !== 'ALL' && it.dept !== activeDept) return false;
-        if (statusFilter === 'done' && !it.done) return false;
-        if (statusFilter === 'pending' && it.done) return false;
-        if (q) {
-          const hay = `${it.name} ${it.proker} ${it.dept}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
-
     function renderChecklist() {
       const container = document.getElementById('checklistContainer');
       const emptyState = document.getElementById('emptyState');
@@ -1026,39 +927,16 @@
       const filterSummaryText = document.getElementById('filterSummaryText');
       if (!container || !emptyState) return;
 
-      const filtered = getFilteredItems();
-
-      // Tampilkan info filter jika ada filter aktif
-      const hasFilter = activeDept !== 'ALL' || statusFilter !== 'all' || searchQuery.trim() !== '';
-      if (hasFilter) {
-        filterInfo.classList.remove('hidden');
-        const statusLabel = statusFilter === 'done' ? 'Sudah Selesai' : statusFilter === 'pending' ? 'Belum Selesai' : 'Semua Status';
-        const deptLabel = activeDept === 'ALL' ? 'Semua Departemen' : activeDept;
-        const searchLabel = searchQuery.trim() ? ` • kata kunci "${searchQuery.trim()}"` : '';
-        filterSummaryText.textContent = `Menampilkan ${filtered.length} item (${deptLabel} • ${statusLabel}${searchLabel})`;
-      } else {
-        filterInfo.classList.add('hidden');
-      }
-
-      if (filtered.length === 0) {
-        container.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      // Kelompokkan berdasarkan departemen sesuai urutan DEPARTMENTS
+      const q = searchQuery.trim().toLowerCase();
       const deptOrder = DEPARTMENTS.map((d) => d.id);
-      const extraDepts = [...new Set(filtered.map((it) => it.dept))].filter((d) => !deptOrder.includes(d));
-      const allDeptKeys = [...deptOrder, ...extraDepts];
+      const extraDepts = [...new Set(items.map((it) => it.dept))].filter((d) => !deptOrder.includes(d));
+      const allDeptKeys = [...deptOrder, ...extraDepts].filter((d) => activeDept === 'ALL' || d === activeDept);
 
       const htmlParts = [];
+      let visibleItemCount = 0;
+      let visibleProkerCount = 0;
 
       allDeptKeys.forEach((deptId) => {
-        const deptFiltered = filtered.filter((it) => it.dept === deptId);
-        if (deptFiltered.length === 0) return;
-
         const deptMeta = DEPARTMENTS.find((d) => d.id === deptId) || {
           id: deptId,
           label: deptId,
@@ -1066,67 +944,85 @@
           badge: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
         };
 
-        const deptAllItems = items.filter((it) => it.dept === deptId);
-        const deptDoneCount = deptAllItems.filter((it) => it.done).length;
-        const deptPct = deptAllItems.length > 0 ? Math.round((deptDoneCount / deptAllItems.length) * 100) : 0;
+        const prokerNames = getProkersForDept(deptId);
+        const prokerCardsHtml = [];
 
-        // Kelompokkan per proker
-        const prokerNames = [];
-        deptFiltered.forEach((it) => {
-          if (!prokerNames.includes(it.proker)) prokerNames.push(it.proker);
-        });
-
-        const prokerCardsHtml = prokerNames.map((prokerName) => {
-          const prokerItems = deptFiltered.filter((it) => it.proker === prokerName);
+        prokerNames.forEach((prokerName) => {
           const allProkerItems = items.filter((it) => it.dept === deptId && it.proker === prokerName);
+          const prokerMatchesQuery = !q || `${prokerName} ${deptId}`.toLowerCase().includes(q);
+
+          const filteredProkerItems = allProkerItems.filter((it) => {
+            if (statusFilter === 'done' && !it.done) return false;
+            if (statusFilter === 'pending' && it.done) return false;
+            if (q) {
+              const hay = `${it.name} ${it.proker} ${it.dept}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+          // Tentukan apakah kartu proker ini harus ditampilkan
+          const showCard =
+            statusFilter === 'all'
+              ? (prokerMatchesQuery || filteredProkerItems.length > 0)
+              : filteredProkerItems.length > 0;
+
+          if (!showCard) return;
+
+          visibleProkerCount++;
+          visibleItemCount += filteredProkerItems.length;
+
           const pDone = allProkerItems.filter((it) => it.done).length;
           const pTotal = allProkerItems.length;
           const pAllDone = pTotal > 0 && pDone === pTotal;
           const groupKey = `${deptId}::${prokerName}`;
           const isCollapsed = collapsedProkers.has(groupKey);
+          const quickInputId = makeSafeDomId(groupKey);
 
-          const itemsHtml = prokerItems.map((item) => {
-            const safeName = escapeHtml(item.name);
-            return `
-              <div class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-all ${
-                item.done
-                  ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-900/40'
-                  : 'bg-white dark:bg-slate-900/80 border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700/80'
-              }">
-                <button onclick="toggleItem('${item.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
-                  <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-all ${
+          const itemsHtml = filteredProkerItems.length > 0
+            ? filteredProkerItems.map((item) => {
+                const safeName = escapeHtml(item.name);
+                return `
+                  <div class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-all ${
                     item.done
-                      ? 'bg-emerald-500 border-emerald-500 text-white animate-check shadow-sm shadow-emerald-500/25'
-                      : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 group-hover:border-indigo-500'
+                      ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-900/40'
+                      : 'bg-white dark:bg-slate-900/80 border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700/80'
                   }">
-                    ${item.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
-                  </span>
-                  <span class="text-sm leading-snug break-words transition ${
-                    item.done
-                      ? 'line-through text-slate-400 dark:text-slate-500 font-normal'
-                      : 'text-slate-800 dark:text-slate-100 font-medium'
-                  }">${safeName}</span>
-                </button>
+                    <button onclick="toggleItem('${item.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                      <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-all ${
+                        item.done
+                          ? 'bg-emerald-500 border-emerald-500 text-white animate-check shadow-sm shadow-emerald-500/25'
+                          : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 group-hover:border-indigo-500'
+                      }">
+                        ${item.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                      </span>
+                      <span class="text-sm leading-snug break-words transition ${
+                        item.done
+                          ? 'line-through text-slate-400 dark:text-slate-500 font-normal'
+                          : 'text-slate-800 dark:text-slate-100 font-medium'
+                      }">${safeName}</span>
+                    </button>
 
-                <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0">
-                  <button onclick="openEditModal('${item.id}')" title="Edit item"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="openDeleteModal('${item.id}')" title="Hapus item"
-                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
+                    <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0">
+                      <button onclick="openEditModal('${item.id}')" title="Edit item"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="openDeleteModal('${item.id}')" title="Hapus item"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<p class="text-xs text-slate-400 dark:text-slate-500 italic px-1 py-1.5">Belum ada item desain.</p>`;
 
           const safeDeptAttr = escapeHtml(deptId).replace(/'/g, "\\'");
           const safeProkerAttr = escapeHtml(prokerName).replace(/'/g, "\\'");
           const safeGroupKey = escapeHtml(groupKey).replace(/'/g, "\\'");
 
-          return `
+          prokerCardsHtml.push(`
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft dark:shadow-soft-dark overflow-hidden flex flex-col">
               <!-- Proker Header -->
               <div class="px-4 py-3 bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -1141,15 +1037,17 @@
                 </button>
 
                 <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="toggleProkerGroup('${safeDeptAttr}', '${safeProkerAttr}')"
-                    title="${pAllDone ? 'Batalkan semua centang proker ini' : 'Centang semua item proker ini'}"
-                    class="p-1.5 rounded-lg text-xs font-medium ${
-                      pAllDone
-                        ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
-                        : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
-                    } transition">
-                    <i data-lucide="${pAllDone ? 'check-check' : 'list-checks'}" class="w-4 h-4"></i>
-                  </button>
+                  ${pTotal > 0 ? `
+                    <button onclick="toggleProkerGroup('${safeDeptAttr}', '${safeProkerAttr}')"
+                      title="${pAllDone ? 'Batalkan semua centang proker ini' : 'Centang semua item proker ini'}"
+                      class="p-1.5 rounded-lg text-xs font-medium ${
+                        pAllDone
+                          ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
+                          : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                      } transition">
+                      <i data-lucide="${pAllDone ? 'check-check' : 'list-checks'}" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
                   <button onclick="openAddModal('${safeDeptAttr}', '${safeProkerAttr}')"
                     title="Tambah item ke proker ${escapeHtml(prokerName)}"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
@@ -1158,11 +1056,33 @@
                 </div>
               </div>
 
-              <!-- Proker Items -->
-              ${isCollapsed ? '' : `<div class="p-3 space-y-2 flex-1">${itemsHtml}</div>`}
+              <!-- Proker Items & Quick Add -->
+              ${isCollapsed ? '' : `
+                <div class="p-3 space-y-2 flex-1">
+                  ${itemsHtml}
+                  <form onsubmit="quickAddItem(event, '${safeDeptAttr}', '${safeProkerAttr}', '${quickInputId}')" class="flex items-center gap-1.5 pt-1.5">
+                    <input
+                      type="text"
+                      id="${quickInputId}"
+                      placeholder="Tulis nama desain (Enter)..."
+                      class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
+                    />
+                    <button type="submit" title="Tambahkan desain"
+                      class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white dark:bg-indigo-950/70 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white border border-indigo-200/70 dark:border-indigo-800/70 transition shrink-0">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                  </form>
+                </div>
+              `}
             </div>
-          `;
-        }).join('');
+          `);
+        });
+
+        if (prokerCardsHtml.length === 0) return;
+
+        const deptAllItems = items.filter((it) => it.dept === deptId);
+        const deptDoneCount = deptAllItems.filter((it) => it.done).length;
+        const deptPct = deptAllItems.length > 0 ? Math.round((deptDoneCount / deptAllItems.length) * 100) : 0;
 
         htmlParts.push(`
           <div class="space-y-3.5">
@@ -1182,18 +1102,60 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
-              ${prokerCardsHtml}
+              ${prokerCardsHtml.join('')}
             </div>
           </div>
         `);
       });
 
-      container.innerHTML = htmlParts.join('');
+      // Tampilkan info filter jika ada filter aktif
+      const hasFilter = activeDept !== 'ALL' || statusFilter !== 'all' || searchQuery.trim() !== '';
+      if (hasFilter) {
+        filterInfo.classList.remove('hidden');
+        const statusLabel = statusFilter === 'done' ? 'Sudah Selesai' : statusFilter === 'pending' ? 'Belum Selesai' : 'Semua Status';
+        const deptLabel = activeDept === 'ALL' ? 'Semua Departemen' : activeDept;
+        const searchLabel = searchQuery.trim() ? ` • kata kunci "${searchQuery.trim()}"` : '';
+        filterSummaryText.textContent = `Menampilkan ${visibleProkerCount} proker / ${visibleItemCount} item (${deptLabel} • ${statusLabel}${searchLabel})`;
+      } else {
+        filterInfo.classList.add('hidden');
+      }
+
+      if (htmlParts.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        container.innerHTML = htmlParts.join('');
+      }
     }
 
     /**
-     * AKSI INTERAKTIF CHECKLIST
+     * AKSI INTERAKTIF CHECKLIST & QUICK ADD
      */
+    async function quickAddItem(event, dept, proker, inputId) {
+      event.preventDefault();
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const name = inputEl.value.trim();
+      if (!name) return;
+
+      items.push({
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        dept,
+        proker,
+        name,
+        done: false
+      });
+
+      renderAll();
+      // Kembalikan fokus ke input proker yang sama agar mudah ketik item berikutnya
+      const nextInput = document.getElementById(inputId);
+      if (nextInput) nextInput.focus();
+
+      await persistChanges();
+      showToast(`"${name}" ditambahkan ke ${proker}.`, 'success');
+    }
+
     async function toggleItem(id) {
       const target = items.find((it) => it.id === id);
       if (!target) return;
@@ -1284,7 +1246,7 @@
       const deptVal = document.getElementById('itemDeptInput').value;
       const datalist = document.getElementById('prokerDatalist');
       if (!datalist) return;
-      const uniqueProkers = [...new Set(items.filter((it) => it.dept === deptVal).map((it) => it.proker))];
+      const uniqueProkers = getProkersForDept(deptVal);
       datalist.innerHTML = uniqueProkers.map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
     }
 
@@ -1405,8 +1367,8 @@
         items.forEach((it) => { it.done = false; });
         showToast('Semua tanda centang berhasil dikosongkan (0%).', 'success');
       } else {
-        items = buildInitialItems();
-        showToast('Daftar berhasil dikembalikan ke 175 item awal (0%).', 'success');
+        items = [];
+        showToast('Semua item desain dikosongkan. Seluruh nama proker tetap tersimpan.', 'success');
       }
       closeResetModal();
       renderAll();
@@ -1414,90 +1376,14 @@
     }
 
     /**
-     * MODAL LIVE SYNC CLOUD
-     */
-    function openCloudModal() {
-      const statusBox = document.getElementById('cloudModalStatusBox');
-      const input = document.getElementById('cloudConfigInput');
-      const activeCfg = getResolvedFirebaseConfig();
-
-      if (isCloudConnected) {
-        statusBox.innerHTML = `
-          <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Terhubung ke Live Sync Real-Time</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Project ID: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(activeCfg ? activeCfg.projectId : '-')}</strong> • Dokumen: <code>${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}</code>
-          </p>
-        `;
-      } else {
-        statusBox.innerHTML = `
-          <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <span>Belum Tersinkron ke Cloud (Mode Lokal)</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Project ID terpasang: <strong>${escapeHtml(activeCfg ? activeCfg.projectId : 'Belum ada')}</strong>.
-            ${lastCloudError ? `<br/><span class="text-rose-600 dark:text-rose-400">Detail: ${escapeHtml(lastCloudError)}</span>` : ''}
-          </p>
-        `;
-      }
-
-      try {
-        const overrideStr = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
-        input.value = overrideStr || '';
-      } catch (err) {
-        input.value = '';
-      }
-
-      document.getElementById('cloudModal').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function closeCloudModal() {
-      document.getElementById('cloudModal').classList.add('hidden');
-    }
-
-    async function saveCustomCloudConfig() {
-      const raw = document.getElementById('cloudConfigInput').value.trim();
-      if (!raw) {
-        showToast('Kolom config masih kosong.', 'warning');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) {
-          showToast('JSON harus memiliki apiKey dan projectId.', 'error');
-          return;
-        }
-        localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
-        closeCloudModal();
-        showToast('Config tersimpan. Menghubungkan Live Sync...', 'info');
-        await initCloudSync();
-      } catch (err) {
-        showToast('Format JSON tidak valid. Pastikan memakai tanda kutip ganda (").', 'error');
-      }
-    }
-
-    async function clearCustomCloudConfig() {
-      localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
-      document.getElementById('cloudConfigInput').value = '';
-      closeCloudModal();
-      showToast('Kembali menggunakan config permanen bawaan file.', 'info');
-      await initCloudSync();
-    }
-
-    async function retryCloudConnection() {
-      closeCloudModal();
-      showToast('Mencoba menghubungkan ulang Live Sync...', 'info');
-      await initCloudSync();
-    }
-
-    /**
      * SALIN FORMAT WHATSAPP
      */
-    async function copyWhatsAppFormat() {
+    function copyWhatsAppFormat() {
+      if (items.length === 0) {
+        showToast('Belum ada item desain yang ditulis untuk disalin.', 'warning');
+        return;
+      }
+
       const lines = [];
       const deptOrder = DEPARTMENTS.map((d) => d.id);
       const extraDepts = [...new Set(items.map((it) => it.dept))].filter((d) => !deptOrder.includes(d));
@@ -1508,13 +1394,11 @@
         if (deptItems.length === 0) return;
 
         lines.push(`*${deptId}*`);
-        const prokers = [];
-        deptItems.forEach((it) => {
-          if (!prokers.includes(it.proker)) prokers.push(it.proker);
-        });
+        const prokers = getProkersForDept(deptId);
 
         prokers.forEach((prokerName) => {
           const pItems = deptItems.filter((it) => it.proker === prokerName);
+          if (pItems.length === 0) return;
           pItems.forEach((it) => {
             lines.push(it.done ? `${it.name} ✅️` : it.name);
           });
@@ -1524,18 +1408,14 @@
 
       const finalText = lines.join('\n').trim();
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(finalText);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = finalText;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
+        const ta = document.createElement('textarea');
+        ta.value = finalText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
         showToast('Format laporan WhatsApp berhasil disalin!', 'success');
       } catch (err) {
         console.error('Gagal menyalin teks:', err);
@@ -1544,86 +1424,10 @@
     }
 
     /**
-     * EXPORT & IMPORT BACKUP JSON
-     */
-    function exportBackupJSON() {
-      try {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          totalItems: items.length,
-          items: items
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `backup-checklist-proker-${dateStamp}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('File backup JSON berhasil diunduh.', 'success');
-      } catch (err) {
-        console.error('Export gagal:', err);
-        showToast('Gagal membuat file backup JSON.', 'error');
-      }
-    }
-
-    function triggerImportJSON() {
-      const input = document.getElementById('importFileInput');
-      if (input) {
-        input.value = '';
-        input.click();
-      }
-    }
-
-    function handleImportJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const importedList = Array.isArray(parsed) ? parsed : parsed.items;
-          if (!Array.isArray(importedList) || importedList.length === 0) {
-            showToast('File JSON tidak berisi daftar item yang valid.', 'error');
-            return;
-          }
-          const sanitized = importedList
-            .filter((it) => it && it.dept && it.proker && it.name)
-            .map((it, idx) => ({
-              id: it.id || `imp_${Date.now()}_${idx}`,
-              dept: String(it.dept),
-              proker: String(it.proker),
-              name: String(it.name),
-              done: Boolean(it.done)
-            }));
-
-          if (sanitized.length === 0) {
-            showToast('Struktur item dalam file JSON tidak valid.', 'error');
-            return;
-          }
-
-          items = sanitized;
-          renderAll();
-          await persistChanges();
-          showToast(`Berhasil mengimpor ${sanitized.length} item checklist!`, 'success');
-        } catch (err) {
-          console.error('Import gagal:', err);
-          showToast('File JSON rusak atau tidak dapat dibaca.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    /**
      * KEYBOARD SHORTCUTS & BOOTSTRAP
      */
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeCloudModal();
         closeItemModal();
         closeDeleteModal();
         closeResetModal();
