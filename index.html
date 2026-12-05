@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checklist Arsip Desain Proker</title>
+  <title>Checklist Desain & Publikasi Proker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -87,7 +88,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
-            Checklist Arsip Desain Proker
+            Checklist Desain & Publikasi
           </h1>
           <div id="syncIndicator" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 select-none">
             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -321,7 +322,7 @@
   <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h2 id="itemModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Item Baru</h2>
+        <h2 id="itemModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Proker / Desain</h2>
         <button onclick="closeItemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -341,11 +342,14 @@
           <datalist id="prokerDatalist"></datalist>
         </div>
         <div>
-          <label for="itemNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Item Desain / Publikasi</label>
-          <input type="text" id="itemNameInput" required placeholder="Contoh: Flayer - Bukos, Feed - NHSC..."
+          <label for="itemNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Nama Item Desain / Publikasi
+            <span id="itemNameOptionalTag" class="font-normal text-slate-400 dark:text-slate-500">(Opsional — kosongkan jika hanya buat proker)</span>
+          </label>
+          <input type="text" id="itemNameInput" placeholder="Contoh: Flayer, MMT, Feed... (boleh dikosongkan)"
             class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
         </div>
-        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+        <label id="itemDoneWrapper" class="flex items-center gap-2.5 cursor-pointer select-none pt-1">
           <input type="checkbox" id="itemDoneInput" class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" />
           <span class="text-sm text-slate-700 dark:text-slate-300">Tandai sudah selesai</span>
         </label>
@@ -363,7 +367,7 @@
     </div>
   </div>
 
-  <!-- Modal: Konfirmasi Hapus Item -->
+  <!-- Modal: Konfirmasi Hapus Item / Proker -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
       <div class="flex items-start gap-3">
@@ -371,7 +375,7 @@
           <i data-lucide="trash-2" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Hapus Item Ini?</h3>
+          <h3 id="deleteModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Hapus Item Ini?</h3>
           <p id="deleteItemDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
         </div>
       </div>
@@ -456,6 +460,7 @@
      * KONSTANTA PENYIMPANAN & DAFTAR KEMENTRIAN
      */
     const STORAGE_KEY = 'checklist_proker_desain_v4_custom';
+    const PROKERS_STORAGE_KEY = 'checklist_proker_list_v4_custom';
     const LOGS_STORAGE_KEY = 'checklist_proker_logs_v4_custom';
     const THEME_STORAGE_KEY = 'checklist_proker_theme';
     const FIRESTORE_COLLECTION = 'public_checklists';
@@ -484,14 +489,14 @@
      * STATE APLIKASI
      */
     let items = [];
+    let customProkers = []; // Daftar proker mandiri: [{ dept, proker }]
     let activityLogs = [];
     let activeDept = 'ALL';
     let statusFilter = 'all'; // 'all' | 'pending' | 'done'
     let searchQuery = '';
     let collapsedProkers = new Set();
     let pendingDeleteId = null;
-
-    // Firebase Live Sync State
+    let pendingDeleteProker = null;
     let fbModules = null;
     let fbApp = null;
     let fbDb = null;
@@ -632,6 +637,13 @@
             items = parsed;
           }
         }
+        const rawProkers = localStorage.getItem(PROKERS_STORAGE_KEY);
+        if (rawProkers) {
+          const parsedProkers = JSON.parse(rawProkers);
+          if (Array.isArray(parsedProkers)) {
+            customProkers = parsedProkers;
+          }
+        }
         const rawLogs = localStorage.getItem(LOGS_STORAGE_KEY);
         if (rawLogs) {
           const parsedLogs = JSON.parse(rawLogs);
@@ -644,6 +656,7 @@
         console.warn('Gagal membaca localStorage:', err);
       }
       items = [];
+      customProkers = [];
       activityLogs = [];
       saveLocalBackup();
     }
@@ -651,6 +664,7 @@
     function saveLocalBackup() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(PROKERS_STORAGE_KEY, JSON.stringify(customProkers));
         localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(activityLogs));
       } catch (err) {
         console.warn('Gagal menyimpan ke localStorage:', err);
@@ -757,6 +771,10 @@
                 items = data.items;
                 updated = true;
               }
+              if (Array.isArray(data.customProkers)) {
+                customProkers = data.customProkers;
+                updated = true;
+              }
               if (Array.isArray(data.activityLogs)) {
                 activityLogs = data.activityLogs;
                 updated = true;
@@ -769,6 +787,7 @@
               try {
                 await sdk.setDoc(docRef, {
                   items: items,
+                  customProkers: customProkers,
                   activityLogs: activityLogs,
                   updatedAt: Date.now()
                 });
@@ -801,6 +820,7 @@
         const docRef = fbModules.doc(fbDb, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
         await fbModules.setDoc(docRef, {
           items: items,
+          customProkers: customProkers,
           activityLogs: activityLogs,
           updatedAt: Date.now()
         });
@@ -814,11 +834,25 @@
     }
 
     /**
-     * GABUNGKAN DAFTAR PROKER TETAP + PROKER TAMBAHAN
+     * GABUNGKAN DAFTAR PROKER TETAP + PROKER MANDIRI + PROKER DARI ITEM
      */
+    function ensureCustomProker(dept, proker) {
+      const exists = customProkers.some((p) => p.dept === dept && p.proker === proker);
+      if (!exists) {
+        customProkers.push({ dept, proker });
+        return true;
+      }
+      return false;
+    }
+
     function getProkersForDept(deptId) {
       const names = [];
       DEFAULT_PROKERS.forEach((p) => {
+        if (p.dept === deptId && !names.includes(p.proker)) {
+          names.push(p.proker);
+        }
+      });
+      customProkers.forEach((p) => {
         if (p.dept === deptId && !names.includes(p.proker)) {
           names.push(p.proker);
         }
@@ -849,6 +883,9 @@
 
       // Hitung jumlah proker unik yang sudah ditambahkan
       const allProkerKeys = new Set(DEFAULT_PROKERS.map((p) => `${p.dept}::${p.proker}`));
+      customProkers.forEach((p) => {
+        allProkerKeys.add(`${p.dept}::${p.proker}`);
+      });
       items.forEach((it) => {
         allProkerKeys.add(`${it.dept}::${it.proker}`);
       });
@@ -986,7 +1023,12 @@
 
       const q = searchQuery.trim().toLowerCase();
       const deptOrder = DEPARTMENTS.map((d) => d.id);
-      const extraDepts = [...new Set(items.map((it) => it.dept))].filter((d) => !deptOrder.includes(d));
+      const extraDepts = [
+        ...new Set([
+          ...customProkers.map((p) => p.dept),
+          ...items.map((it) => it.dept)
+        ])
+      ].filter((d) => !deptOrder.includes(d));
       const allDeptKeys = [...deptOrder, ...extraDepts].filter((d) => activeDept === 'ALL' || d === activeDept);
 
       const htmlParts = [];
@@ -1106,6 +1148,11 @@
                     class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
+                  <button onclick="openDeleteProkerModal('${safeDeptAttr}', '${safeProkerAttr}')"
+                    title="Hapus proker ${escapeHtml(prokerName)}"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
 
@@ -1143,25 +1190,24 @@
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 shadow-soft dark:shadow-soft-dark p-4 space-y-3">
                 <div>
                   <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Belum ada proker di ${escapeHtml(deptMeta.label)}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tambahkan proker &amp; desain pertama di bawah ini.</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tulis nama proker dulu — kolom desain boleh dikosongkan.</p>
                 </div>
                 <form onsubmit="quickAddProkerAndItem(event, '${safeDeptAttr}', '${prokerInputId}', '${itemInputId}')" class="space-y-2">
                   <input
                     type="text"
                     id="${prokerInputId}"
                     required
-                    placeholder="Nama Proker..."
+                    placeholder="Nama Proker (Enter untuk simpan)..."
                     class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
                   />
                   <div class="flex items-center gap-1.5">
                     <input
                       type="text"
                       id="${itemInputId}"
-                      required
-                      placeholder="Nama desain pertama (Enter)..."
+                      placeholder="Nama desain pertama (opsional)..."
                       class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
                     />
-                    <button type="submit" title="Tambahkan proker & desain"
+                    <button type="submit" title="Tambahkan proker"
                       class="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
                       <i data-lucide="plus" class="w-4 h-4"></i>
                     </button>
@@ -1233,6 +1279,7 @@
       const name = inputEl.value.trim();
       if (!name) return;
 
+      ensureCustomProker(dept, proker);
       items.push({
         id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         dept,
@@ -1251,33 +1298,28 @@
       event.preventDefault();
       const prokerEl = document.getElementById(prokerInputId);
       const itemEl = document.getElementById(itemInputId);
-      if (!prokerEl || !itemEl) return;
+      if (!prokerEl) return;
       const proker = prokerEl.value.trim();
-      const name = itemEl.value.trim();
-      if (!proker || !name) return;
+      const name = itemEl ? itemEl.value.trim() : '';
+      if (!proker) return;
 
-      items.push({
-        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        dept,
-        proker,
-        name,
-        done: false
-      });
-      addActivityLog('add', `"${name}" ditambahkan ke ${proker} (${dept})`);
+      ensureCustomProker(dept, proker);
 
-      renderAll();
-      await persistChanges();
-      showToast(`Proker "${proker}" & desain "${name}" ditambahkan ke ${dept}.`, 'success');
-    }
+      if (name) {
+        items.push({
+          id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          dept,
+          proker,
+          name,
+          done: false
+        });
+        addActivityLog('add', `"${name}" ditambahkan ke ${proker} (${dept})`);
+        showToast(`Proker "${proker}" & desain "${name}" ditambahkan ke ${dept}.`, 'success');
+      } else {
+        addActivityLog('add', `Proker "${proker}" ditambahkan ke ${dept}`);
+        showToast(`Proker "${proker}" ditambahkan ke ${dept}.`, 'success');
+      }
 
-    async function toggleItem(id) {
-      const target = items.find((it) => it.id === id);
-      if (!target) return;
-      target.done = !target.done;
-      addActivityLog(
-        target.done ? 'done' : 'undone',
-        `${target.name} (${target.proker}) ${target.done ? 'selesai' : 'batal selesai'}`
-      );
       renderAll();
       await persistChanges();
     }
@@ -1374,12 +1416,14 @@
 
     function openAddModal(presetDept = '', presetProker = '') {
       const dept = presetDept || (activeDept !== 'ALL' ? activeDept : DEPARTMENTS[0].id);
-      document.getElementById('itemModalTitle').textContent = 'Tambah Item Baru';
+      document.getElementById('itemModalTitle').textContent = 'Tambah Proker / Desain';
       document.getElementById('editItemId').value = '';
       populateDeptSelect(dept);
       updateProkerDatalist();
       document.getElementById('itemProkerInput').value = presetProker || '';
       document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemNameInput').required = false;
+      document.getElementById('itemNameOptionalTag').classList.remove('hidden');
       document.getElementById('itemDoneInput').checked = false;
       document.getElementById('itemModal').classList.remove('hidden');
       refreshIcons();
@@ -1401,6 +1445,8 @@
       updateProkerDatalist();
       document.getElementById('itemProkerInput').value = target.proker;
       document.getElementById('itemNameInput').value = target.name;
+      document.getElementById('itemNameInput').required = true;
+      document.getElementById('itemNameOptionalTag').classList.add('hidden');
       document.getElementById('itemDoneInput').checked = !!target.done;
       document.getElementById('itemModal').classList.remove('hidden');
       refreshIcons();
@@ -1419,9 +1465,15 @@
       const name = document.getElementById('itemNameInput').value.trim();
       const done = document.getElementById('itemDoneInput').checked;
 
-      if (!dept || !proker || !name) return;
+      if (!dept || !proker) return;
+
+      ensureCustomProker(dept, proker);
 
       if (editId) {
+        if (!name) {
+          showToast('Nama item desain wajib diisi saat mengedit.', 'warning');
+          return;
+        }
         const target = items.find((it) => it.id === editId);
         if (target) {
           target.dept = dept;
@@ -1431,7 +1483,7 @@
         }
         addActivityLog('edit', `"${name}" (${proker}) diperbarui`);
         showToast('Item berhasil diperbarui.', 'success');
-      } else {
+      } else if (name) {
         items.push({
           id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           dept,
@@ -1441,6 +1493,9 @@
         });
         addActivityLog('add', `"${name}" ditambahkan ke ${proker}`);
         showToast(`"${name}" ditambahkan ke ${dept} - ${proker}.`, 'success');
+      } else {
+        addActivityLog('add', `Proker "${proker}" ditambahkan ke ${dept}`);
+        showToast(`Proker "${proker}" ditambahkan ke ${dept}.`, 'success');
       }
 
       closeItemModal();
@@ -1449,23 +1504,50 @@
     }
 
     /**
-     * MODAL HAPUS ITEM
+     * MODAL HAPUS ITEM / PROKER
      */
     function openDeleteModal(id) {
       const target = items.find((it) => it.id === id);
       if (!target) return;
       pendingDeleteId = id;
+      pendingDeleteProker = null;
+      document.getElementById('deleteModalTitle').textContent = 'Hapus Item Ini?';
       document.getElementById('deleteItemDesc').textContent = `Item "${target.name}" pada ${target.dept} (${target.proker}) akan dihapus dari daftar.`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function openDeleteProkerModal(dept, proker) {
+      pendingDeleteId = null;
+      pendingDeleteProker = { dept, proker };
+      const count = items.filter((it) => it.dept === dept && it.proker === proker).length;
+      document.getElementById('deleteModalTitle').textContent = 'Hapus Proker Ini?';
+      document.getElementById('deleteItemDesc').textContent = count > 0
+        ? `Proker "${proker}" di ${dept} beserta ${count} item desain di dalamnya akan dihapus.`
+        : `Proker "${proker}" di ${dept} akan dihapus dari daftar.`;
       document.getElementById('deleteModal').classList.remove('hidden');
       refreshIcons();
     }
 
     function closeDeleteModal() {
       pendingDeleteId = null;
+      pendingDeleteProker = null;
       document.getElementById('deleteModal').classList.add('hidden');
     }
 
     async function confirmDeleteItem() {
+      if (pendingDeleteProker) {
+        const { dept, proker } = pendingDeleteProker;
+        customProkers = customProkers.filter((p) => !(p.dept === dept && p.proker === proker));
+        items = items.filter((it) => !(it.dept === dept && it.proker === proker));
+        addActivityLog('delete', `Proker "${proker}" (${dept}) dihapus`);
+        closeDeleteModal();
+        renderAll();
+        await persistChanges();
+        showToast(`Proker "${proker}" berhasil dihapus.`, 'info');
+        return;
+      }
+
       if (!pendingDeleteId) return;
       const target = items.find((it) => it.id === pendingDeleteId);
       items = items.filter((it) => it.id !== pendingDeleteId);
@@ -1497,6 +1579,7 @@
         showToast('Semua tanda centang berhasil dikosongkan.', 'success');
       } else {
         items = [];
+        customProkers = [];
         addActivityLog('reset', 'Semua proker & item desain dikosongkan');
         showToast('Semua proker dan item desain dikosongkan. Daftar kementrian tetap tersimpan.', 'success');
       }
@@ -1508,27 +1591,26 @@
     /**
      * SALIN FORMAT WHATSAPP
      */
-    function copyWhatsAppFormat() {
-      if (items.length === 0) {
-        showToast('Belum ada item desain yang ditulis untuk disalin.', 'warning');
-        return;
-      }
-
+    async function copyWhatsAppFormat() {
       const lines = [];
       const deptOrder = DEPARTMENTS.map((d) => d.id);
-      const extraDepts = [...new Set(items.map((it) => it.dept))].filter((d) => !deptOrder.includes(d));
+      const extraDepts = [
+        ...new Set([
+          ...customProkers.map((p) => p.dept),
+          ...items.map((it) => it.dept)
+        ])
+      ].filter((d) => !deptOrder.includes(d));
       const allDepts = [...deptOrder, ...extraDepts];
 
       allDepts.forEach((deptId) => {
-        const deptItems = items.filter((it) => it.dept === deptId);
-        if (deptItems.length === 0) return;
+        const prokers = getProkersForDept(deptId);
+        if (prokers.length === 0) return;
 
         lines.push(`*${deptId}*`);
-        const prokers = getProkersForDept(deptId);
 
         prokers.forEach((prokerName) => {
-          const pItems = deptItems.filter((it) => it.proker === prokerName);
-          if (pItems.length === 0) return;
+          lines.push(prokerName);
+          const pItems = items.filter((it) => it.dept === deptId && it.proker === prokerName);
           pItems.forEach((it) => {
             lines.push(it.done ? `${it.name} ✅️` : it.name);
           });
@@ -1537,15 +1619,24 @@
       });
 
       const finalText = lines.join('\n').trim();
+      if (!finalText) {
+        showToast('Belum ada proker atau item desain yang ditulis untuk disalin.', 'warning');
+        return;
+      }
+
       try {
-        const ta = document.createElement('textarea');
-        ta.value = finalText;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(finalText);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = finalText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
         showToast('Format laporan WhatsApp berhasil disalin!', 'success');
       } catch (err) {
         console.error('Gagal menyalin teks:', err);
@@ -1579,3 +1670,4 @@
   </script>
 </body>
 </html>
+```
