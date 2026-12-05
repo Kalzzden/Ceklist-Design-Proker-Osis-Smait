@@ -326,7 +326,7 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="saveItemForm(event)" class="p-5 space-y-4">
+      <form action="javascript:void(0);" onsubmit="return saveItemForm(event)" class="p-5 space-y-4">
         <input type="hidden" id="editItemId" />
         <div>
           <label for="itemDeptInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kementrian</label>
@@ -1078,15 +1078,17 @@
           const quickInputId = makeSafeDomId(groupKey);
 
           const itemsHtml = filteredProkerItems.length > 0
-            ? filteredProkerItems.map((item) => {
+            ? filteredProkerItems.map((item, idx) => {
                 const safeName = escapeHtml(item.name);
+                const isFirst = idx === 0;
+                const isLast = idx === filteredProkerItems.length - 1;
                 return `
                   <div class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-all ${
                     item.done
                       ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-900/40'
                       : 'bg-white dark:bg-slate-900/80 border-slate-200/70 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700/80'
                   }">
-                    <button onclick="toggleItem('${item.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                    <button type="button" onclick="toggleItem('${item.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
                       <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-all ${
                         item.done
                           ? 'bg-emerald-500 border-emerald-500 text-white animate-check shadow-sm shadow-emerald-500/25'
@@ -1101,12 +1103,28 @@
                       }">${safeName}</span>
                     </button>
 
-                    <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition shrink-0">
-                      <button onclick="openEditModal('${item.id}')" title="Edit item"
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button type="button" onclick="moveItemOrder('${item.id}', -1)" ${isFirst ? 'disabled' : ''} title="Pindah ke atas"
+                        class="p-1.5 rounded-lg transition ${
+                          isFirst
+                            ? 'text-slate-200 dark:text-slate-700 cursor-not-allowed'
+                            : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                        }">
+                        <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="moveItemOrder('${item.id}', 1)" ${isLast ? 'disabled' : ''} title="Pindah ke bawah"
+                        class="p-1.5 rounded-lg transition ${
+                          isLast
+                            ? 'text-slate-200 dark:text-slate-700 cursor-not-allowed'
+                            : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                        }">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="openEditModal('${item.id}')" title="Edit item"
                         class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                       </button>
-                      <button onclick="openDeleteModal('${item.id}')" title="Hapus item"
+                      <button type="button" onclick="openDeleteModal('${item.id}')" title="Hapus item"
                         class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                       </button>
@@ -1116,17 +1134,17 @@
               }).join('')
             : `<p class="text-xs text-slate-400 dark:text-slate-500 italic px-1 py-1.5">Belum ada item desain.</p>`;
 
-          const safeDeptAttr = escapeHtml(deptId).replace(/'/g, "\\'");
-          const safeProkerAttr = escapeHtml(prokerName).replace(/'/g, "\\'");
-          const safeGroupKey = escapeHtml(groupKey).replace(/'/g, "\\'");
+          const safeDeptData = escapeHtml(deptId);
+          const safeProkerData = escapeHtml(prokerName);
+          const safeGroupData = escapeHtml(groupKey);
 
           prokerCardsHtml.push(`
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft dark:shadow-soft-dark overflow-hidden flex flex-col">
               <!-- Proker Header -->
               <div class="px-4 py-3 bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-                <button onclick="toggleCollapseProker('${safeGroupKey}')" class="flex items-center gap-2 min-w-0 text-left group">
+                <button type="button" data-group-key="${safeGroupData}" onclick="toggleCollapseProkerFromBtn(this)" class="flex items-center gap-2 min-w-0 text-left group">
                   <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 shrink-0 transition"></i>
-                  <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(prokerName)}</h3>
+                  <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${safeProkerData}</h3>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                     pAllDone
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
@@ -1136,19 +1154,19 @@
 
                 <div class="flex items-center gap-1 shrink-0">
                   ${pTotal > 0 ? `
-                    <button onclick="toggleProkerGroup('${safeDeptAttr}', '${safeProkerAttr}')"
+                    <button type="button" data-dept="${safeDeptData}" data-proker="${safeProkerData}" onclick="toggleProkerGroupFromBtn(this)"
                       title="${pAllDone ? 'Batalkan centang semua di proker ini' : 'Tandai semua selesai di proker ini'}"
                       class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition">
                       <i data-lucide="${pAllDone ? 'x-circle' : 'check-check'}" class="w-4 h-4"></i>
                     </button>
                   ` : ''}
-                  <button onclick="openAddModal('${safeDeptAttr}', '${safeProkerAttr}')"
-                    title="Tambah item via modal ke ${escapeHtml(prokerName)}"
+                  <button type="button" data-dept="${safeDeptData}" data-proker="${safeProkerData}" onclick="openAddModalFromBtn(this)"
+                    title="Tambah item via modal ke ${safeProkerData}"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                   </button>
-                  <button onclick="openDeleteProkerModal('${safeDeptAttr}', '${safeProkerAttr}')"
-                    title="Hapus proker ${escapeHtml(prokerName)}"
+                  <button type="button" data-dept="${safeDeptData}" data-proker="${safeProkerData}" onclick="openDeleteProkerModalFromBtn(this)"
+                    title="Hapus proker ${safeProkerData}"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
@@ -1160,7 +1178,7 @@
                 <div class="p-3 space-y-2">
                   ${itemsHtml}
 
-                  <form onsubmit="quickAddItem(event, '${safeDeptAttr}', '${safeProkerAttr}', '${quickInputId}')" class="pt-1.5 flex items-center gap-1.5">
+                  <form action="javascript:void(0);" data-dept="${safeDeptData}" data-proker="${safeProkerData}" onsubmit="return quickAddItem(event, this)" class="pt-1.5 flex items-center gap-1.5">
                     <input
                       type="text"
                       id="${quickInputId}"
@@ -1182,7 +1200,7 @@
           // Tetap tampilkan kementrian baru yang belum punya proker agar bisa langsung diisi
           const deptMatchesQuery = !q || deptId.toLowerCase().includes(q);
           if (prokerNames.length === 0 && statusFilter === 'all' && deptMatchesQuery) {
-            const safeDeptAttr = escapeHtml(deptId).replace(/'/g, "\\'");
+            const safeDeptData = escapeHtml(deptId);
             const prokerInputId = makeSafeDomId(`new_proker_${deptId}`);
             const itemInputId = makeSafeDomId(`new_item_${deptId}`);
             prokerCardsHtml.push(`
@@ -1191,10 +1209,11 @@
                   <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Belum ada proker di ${escapeHtml(deptMeta.label)}</h3>
                   <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tulis nama proker dulu — kolom desain boleh dikosongkan.</p>
                 </div>
-                <form onsubmit="quickAddProkerAndItem(event, '${safeDeptAttr}', '${prokerInputId}', '${itemInputId}')" class="space-y-2">
+                <form action="javascript:void(0);" data-dept="${safeDeptData}" onsubmit="return quickAddProkerAndItem(event, this)" class="space-y-2">
                   <input
                     type="text"
                     id="${prokerInputId}"
+                    name="proker"
                     required
                     placeholder="Nama Proker (Enter untuk simpan)..."
                     class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
@@ -1203,6 +1222,7 @@
                     <input
                       type="text"
                       id="${itemInputId}"
+                      name="item"
                       placeholder="Nama desain pertama (opsional)..."
                       class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 placeholder:text-slate-400 transition"
                     />
@@ -1234,7 +1254,7 @@
                   ${deptDoneCount}/${deptAllItems.length} selesai (${deptPct}%)
                 </span>
               </div>
-              <button onclick="openAddModal('${escapeHtml(deptId)}')"
+              <button type="button" data-dept="${escapeHtml(deptId)}" onclick="openAddModalFromBtn(this)"
                 class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                 <span>Tambah Proker / Desain</span>
@@ -1269,42 +1289,70 @@
     }
 
     /**
-     * AKSI INTERAKTIF CHECKLIST & QUICK ADD
+     * AKSI INTERAKTIF CHECKLIST, URUTAN & QUICK ADD
      */
-    async function quickAddItem(event, dept, proker, inputId) {
-      event.preventDefault();
-      const inputEl = document.getElementById(inputId);
-      if (!inputEl) return;
-      const name = inputEl.value.trim();
-      if (!name) return;
-
-      ensureCustomProker(dept, proker);
-      items.push({
-        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        dept,
-        proker,
-        name,
-        done: false
-      });
-      addActivityLog('add', `"${name}" ditambahkan ke ${proker}`);
-
+    function toggleItem(id) {
+      const target = items.find((it) => it.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      addActivityLog(
+        target.done ? 'done' : 'undone',
+        `"${target.name}" (${target.proker}) ${target.done ? 'selesai' : 'dibatalkan centangnya'}`
+      );
       renderAll();
-      await persistChanges();
-      showToast(`"${name}" ditambahkan ke ${dept} - ${proker}.`, 'success');
+      persistChanges();
     }
 
-    async function quickAddProkerAndItem(event, dept, prokerInputId, itemInputId) {
-      event.preventDefault();
-      const prokerEl = document.getElementById(prokerInputId);
-      const itemEl = document.getElementById(itemInputId);
-      if (!prokerEl) return;
-      const proker = prokerEl.value.trim();
-      const name = itemEl ? itemEl.value.trim() : '';
-      if (!proker) return;
+    function moveItemOrder(id, direction) {
+      const target = items.find((it) => it.id === id);
+      if (!target) return;
 
-      ensureCustomProker(dept, proker);
+      const q = searchQuery.trim().toLowerCase();
+      const groupIndices = [];
+      items.forEach((it, idx) => {
+        if (it.dept !== target.dept || it.proker !== target.proker) return;
+        if (statusFilter === 'done' && !it.done) return;
+        if (statusFilter === 'pending' && it.done) return;
+        if (q && !`${it.name} ${it.proker} ${it.dept}`.toLowerCase().includes(q)) return;
+        groupIndices.push(idx);
+      });
 
-      if (name) {
+      const currentPos = groupIndices.findIndex((idx) => items[idx].id === id);
+      if (currentPos === -1) return;
+
+      const targetPos = currentPos + direction;
+      if (targetPos < 0 || targetPos >= groupIndices.length) return;
+
+      const idxA = groupIndices[currentPos];
+      const idxB = groupIndices[targetPos];
+      const temp = items[idxA];
+      items[idxA] = items[idxB];
+      items[idxB] = temp;
+
+      renderAll();
+      persistChanges();
+    }
+
+    function quickAddItem(event, formEl) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      try {
+        if (!formEl) return false;
+        const dept = formEl.dataset.dept || '';
+        const proker = formEl.dataset.proker || '';
+        const inputEl = formEl.querySelector('input[type="text"]');
+        if (!dept || !proker || !inputEl) return false;
+
+        const name = inputEl.value.trim();
+        if (!name) {
+          inputEl.focus();
+          return false;
+        }
+
+        const focusInputId = inputEl.id;
+        ensureCustomProker(dept, proker);
         items.push({
           id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           dept,
@@ -1312,15 +1360,84 @@
           name,
           done: false
         });
-        addActivityLog('add', `"${name}" ditambahkan ke ${proker} (${dept})`);
-        showToast(`Proker "${proker}" & desain "${name}" ditambahkan ke ${dept}.`, 'success');
-      } else {
-        addActivityLog('add', `Proker "${proker}" ditambahkan ke ${dept}`);
-        showToast(`Proker "${proker}" ditambahkan ke ${dept}.`, 'success');
-      }
+        addActivityLog('add', `"${name}" ditambahkan ke ${proker}`);
 
-      renderAll();
-      await persistChanges();
+        renderAll();
+        const nextInput = document.getElementById(focusInputId);
+        if (nextInput) nextInput.focus();
+
+        persistChanges();
+        showToast(`"${name}" ditambahkan ke ${dept} - ${proker}.`, 'success');
+      } catch (err) {
+        console.error('Gagal menambahkan item desain:', err);
+        showToast('Gagal menambahkan item desain.', 'error');
+      }
+      return false;
+    }
+
+    function quickAddProkerAndItem(event, formEl) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      try {
+        if (!formEl) return false;
+        const dept = formEl.dataset.dept || '';
+        const prokerEl = formEl.querySelector('input[name="proker"]');
+        const itemEl = formEl.querySelector('input[name="item"]');
+        if (!dept || !prokerEl) return false;
+
+        const proker = prokerEl.value.trim();
+        const name = itemEl ? itemEl.value.trim() : '';
+        if (!proker) {
+          prokerEl.focus();
+          return false;
+        }
+
+        ensureCustomProker(dept, proker);
+
+        if (name) {
+          items.push({
+            id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            dept,
+            proker,
+            name,
+            done: false
+          });
+          addActivityLog('add', `"${name}" ditambahkan ke ${proker} (${dept})`);
+          showToast(`Proker "${proker}" & desain "${name}" ditambahkan ke ${dept}.`, 'success');
+        } else {
+          addActivityLog('add', `Proker "${proker}" ditambahkan ke ${dept}`);
+          showToast(`Proker "${proker}" ditambahkan ke ${dept}.`, 'success');
+        }
+
+        renderAll();
+        persistChanges();
+      } catch (err) {
+        console.error('Gagal menambahkan proker:', err);
+        showToast('Gagal menambahkan proker.', 'error');
+      }
+      return false;
+    }
+
+    function toggleProkerGroupFromBtn(btn) {
+      if (!btn) return;
+      toggleProkerGroup(btn.dataset.dept || '', btn.dataset.proker || '');
+    }
+
+    function toggleCollapseProkerFromBtn(btn) {
+      if (!btn) return;
+      toggleCollapseProker(btn.dataset.groupKey || '');
+    }
+
+    function openAddModalFromBtn(btn) {
+      if (!btn) return;
+      openAddModal(btn.dataset.dept || '', btn.dataset.proker || '');
+    }
+
+    function openDeleteProkerModalFromBtn(btn) {
+      if (!btn) return;
+      openDeleteProkerModal(btn.dataset.dept || '', btn.dataset.proker || '');
     }
 
     async function toggleProkerGroup(dept, proker) {
@@ -1456,22 +1573,25 @@
       document.getElementById('itemModal').classList.add('hidden');
     }
 
-    async function saveItemForm(e) {
-      e.preventDefault();
+    function saveItemForm(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       const editId = document.getElementById('editItemId').value.trim();
       const dept = document.getElementById('itemDeptInput').value.trim();
       const proker = document.getElementById('itemProkerInput').value.trim();
       const name = document.getElementById('itemNameInput').value.trim();
       const done = document.getElementById('itemDoneInput').checked;
 
-      if (!dept || !proker) return;
+      if (!dept || !proker) return false;
 
       ensureCustomProker(dept, proker);
 
       if (editId) {
         if (!name) {
           showToast('Nama item desain wajib diisi saat mengedit.', 'warning');
-          return;
+          return false;
         }
         const target = items.find((it) => it.id === editId);
         if (target) {
@@ -1499,7 +1619,8 @@
 
       closeItemModal();
       renderAll();
-      await persistChanges();
+      persistChanges();
+      return false;
     }
 
     /**
@@ -1624,17 +1745,16 @@
       }
 
       try {
-        if (navigator.clipboard && window.isSecureContext) {
+        const ta = document.createElement('textarea');
+        ta.value = finalText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const copied = document.execCommand('copy');
+        ta.remove();
+        if (!copied && navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(finalText);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = finalText;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
         }
         showToast('Format laporan WhatsApp berhasil disalin!', 'success');
       } catch (err) {
